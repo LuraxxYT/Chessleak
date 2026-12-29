@@ -310,6 +310,7 @@ async function analyse(){
   $('go').disabled=false;$('stop').hidden=true;$('prog').hidden=true;
 }
 
+function bestSan(fen,uci){const c=new Chess(fen);const m=c.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]||'q'});return m?m.san:uci;}
 function report(){
   const d=data,sum=a=>a.reduce((x,y)=>x+y,0);
   const rate=d.errs.map((e,i)=>d.moves[i]?e/d.moves[i]*100:0);
@@ -332,7 +333,7 @@ function report(){
   <small>${t('lost')}: ${Object.entries(d.lossBy).map(([k,v])=>t('why')[k]+' '+v).join(', ')||'–'}</small></section>
   <section><h2>${t('rating')} (${tc}): ${now}</h2><p>${t('change')}: ${diff>0?'+':''}${diff}</p><svg viewBox="0 0 300 80" width="100%" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="#ffc43d" stroke-width="3" stroke-linejoin="round"/></svg></section>
   ${opens.length?`<section><h2>${t('open')}</h2>${opens.map(([n,[c,s]])=>`<div class="row"><span>${n.replace(/[<>&]/g,'')}</span><small>${c} ${t('games')}, ${Math.round(s/c*100)}% ${t('score')}</small></div>`).join('')}</section>`:''}
-  ${d.mistakes.length?`<section><h2>${t('errorDetails')}</h2><p class="mute">${t('errorIntro')}</p>${d.mistakes.sort((a,b)=>b.loss-a.loss).slice(0,12).map(m=>`<div class="row" style="display:block"><b>${t('phase')[m.phase]} · ${t('played')}: ${m.san}</b><br><small>${t('best')}: ${m.best} · ${t('evalDrop')}: ${Math.round(m.loss)} cp · <a href="${m.url}" target="_blank" rel="noopener">${t('game')}</a></small></div>`).join('')}</section>`:''}`;
+  ${d.mistakes.length?`<section><h2>${t('errorDetails')}</h2><p class="mute">${t('errorIntro')}</p>${d.mistakes.sort((a,b)=>b.loss-a.loss).slice(0,12).map(m=>`<div class="row" style="display:block"><b>${t('phase')[m.phase]} · ${t('played')}: ${m.san}</b><br><small>${t('best')}: ${bestSan(m.fen,m.best)} · ${t('evalDrop')}: ${Math.round(m.loss)} cp · <a href="${m.url}" target="_blank" rel="noopener">${t('game')}</a></small></div>`).join('')}</section>`:''}`;
 }
 
 const FIELDS=['cNow','cGoal','cWeeks','cMin','cDays'];
