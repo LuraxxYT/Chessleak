@@ -577,9 +577,9 @@ function updateTrainingCoach(){
   $('trainingCoachText').textContent=explanation+'Your move. Choose a legal move on the board. Suggested continuation: '+(candidates.join(' / ')||'Find the best plan yourself')+'.';
   $('trainingChoices').innerHTML='<p class="mute">You are playing White. Try to find the move from the lesson, then compare it with the suggested continuation.</p>';
  }else{
-  $('trainingCoachText').textContent=explanation+'Black to move. Choose how your opponent responds. The trainer will then explain your next decision.';
-  $('trainingChoices').innerHTML=candidates.map(m=>'<button class="choice" data-opponent="'+m+'">Opponent plays '+m+'</button>').join('')||'<button class="choice" data-opponent="auto">Continue with a legal opponent move</button>';
-  $('trainingChoices').querySelectorAll('[data-opponent]').forEach(b=>b.onclick=()=>playTrainingOpponent(b.dataset.opponent));
+  $('trainingCoachText').textContent=explanation+'Die KI überlegt ihren Zug …';
+  $('trainingChoices').innerHTML='<p class="mute">Chessleak spielt als Schwarz automatisch. Du spielst Weiß.</p>';
+  if(!trainingAiPending) scheduleTrainingAI();
  }
  $('trainingMoveList').textContent=hist.length?'Moves: '+hist.map((m,i)=>(i%2===0?Math.floor(i/2+1)+'. ':'')+m).join(' '):'Starting position';
 }
@@ -603,13 +603,46 @@ function trainingSquareClick(square){
  const line=currentTrainingCandidates();
  if(line.length===0)$('trainingCoachText').textContent+=' You have left the prepared line, but legal play remains available.';
 }
-function playTrainingOpponent(move){
- if(trainingGame.turn()!=='b')return;
- let played=null;
- if(move==='auto'){const legal=trainingGame.moves({verbose:true});played=legal[0]||null;if(played)trainingGame.move(played)}
- else played=trainingGame.move(move);
- if(!played){$('trainingCoachText').textContent='That branch is not available in this position. Restart the line.';return}
- trainingHistory.push(trainingGame.fen());drawTrainingBoard([played.from,played.to]);updateTrainingCoach();
+let trainingAiPending=false;
+function trainingEvaluate(){
+ const values={p:100,n:320,b:330,r:500,q:900,k:0};
+ let score=0;
+ for(const row of trainingGame.board())for(const p of row)if(p)score+=(p.color==='w'?1:-1)*values[p.type];
+ if(trainingGame.in_check())score+=(trainingGame.turn()==='w'?-25:25);
+ return score;
+}
+function trainingMinimax(depth,alpha,beta){
+ if(depth===0||trainingGame.game_over())return trainingEvaluate();
+ const moves=trainingGame.moves({verbose:true});
+ if(trainingGame.turn()==='w'){
+  let best=-Infinity;
+  for(const m of moves){trainingGame.move(m);const v=trainingMinimax(depth-1,alpha,beta);trainingGame.undo();best=Math.max(best,v);alpha=Math.max(alpha,best);if(beta<=alpha)break}
+  return best;
+ }
+ let best=Infinity;
+ for(const m of moves){trainingGame.move(m);const v=trainingMinimax(depth-1,alpha,beta);trainingGame.undo();best=Math.min(best,v);beta=Math.min(beta,best);if(beta<=alpha)break}
+ return best;
+}
+function scheduleTrainingAI(){
+ if(trainingAiPending||!trainingGame||trainingGame.turn()!=='b')return;
+ trainingAiPending=true;
+ setTimeout(()=>{
+  if(!trainingGame||trainingGame.turn()!=='b'){trainingAiPending=false;return}
+  const moves=trainingGame.moves({verbose:true});
+  let best=Infinity,chosen=[];
+  for(const m of moves){
+   trainingGame.move(m);
+   const score=trainingMinimax(1,-Infinity,Infinity);
+   trainingGame.undo();
+   if(score<best){best=score;chosen=[m]}else if(score===best)chosen.push(m);
+  }
+  const played=chosen[Math.floor(Math.random()*chosen.length)];
+  if(played)trainingGame.move(played);
+  trainingHistory.push(trainingGame.fen());
+  trainingAiPending=false;
+  drawTrainingBoard(played?[played.from,played.to]:[]);
+  updateTrainingCoach();
+ },550);
 }
 $('trainingBack').onclick=()=>{
  if(!trainingGame||trainingHistory.length<2)return;
