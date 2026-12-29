@@ -66,6 +66,18 @@ h1{max-width:18ch}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px}
 .fields label{display:flex;flex-direction:column;gap:5px;font-weight:600}
 @media(max-width:800px){#puz:not([hidden]){grid-template-columns:1fr}}
+.training-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(250px,.9fr);gap:22px;align-items:start;margin-top:18px}
+#trainingBoard{display:grid;grid-template-columns:repeat(8,1fr);width:100%;max-width:560px;margin:auto;border:6px solid var(--line);border-radius:8px;overflow:hidden}
+#trainingBoard .sq{min-width:0}
+.training-card{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+.training-card h3{margin:0 0 6px}
+.training-card p{margin:6px 0;color:var(--mute)}
+.training-card button{margin-top:8px}
+.training-coach{background:#17122b;border:1px solid var(--line);border-radius:12px;padding:16px}
+.training-coach h3{margin-top:0}
+.training-coach .choice{display:block;width:100%;text-align:left;margin:8px 0}
+#trainingSuggestions .mute{margin-top:0}
+@media(max-width:800px){.training-layout{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -108,6 +120,25 @@ h1{max-width:18ch}
       </label>
     </div>
     <div id="trainingContent" aria-live="polite"></div>
+    <div id="trainingSuggestions"></div>
+    <div id="trainingGame" hidden>
+      <div class="training-layout">
+        <div>
+          <div id="trainingBoard" aria-label="Interactive training chessboard"></div>
+          <div class="actions">
+            <button id="trainingBack">Back</button>
+            <button id="trainingRestart">Restart</button>
+            <button id="trainingHint" class="primary">Show hint</button>
+          </div>
+        </div>
+        <div class="training-coach">
+          <h3 id="trainingGameTitle"></h3>
+          <p id="trainingCoachText" aria-live="polite"></p>
+          <div id="trainingChoices"></div>
+          <p id="trainingMoveList" class="mute"></p>
+        </div>
+      </div>
+    </div>
   </section>
   <section id="puzzleTraining">
     <h2 data-t="puzzleLadder">Progressive chess puzzles</h2>
@@ -413,67 +444,142 @@ $('user').onkeydown=e=>{if(e.key==='Enter'&&!$('go').disabled)analyse()};
 $('lang').onchange=()=>{lang=$('lang').value;try{localStorage.setItem('cl-lang',lang)}catch(e){}translate()};
 ['num','speed','tc'].forEach(id=>$(id).onchange=translate);
 
-const lessons={
- gambits:{
-  title:'Gambits: development in exchange for material',
-  beginner:'A gambit offers a pawn or another small amount of material to gain time, open lines and active pieces. Do not sacrifice automatically: development and king safety are the compensation.',
-  club:'Compare the accepted and declined lines. Ask whether the opponent can safely keep the extra pawn, and identify the move that completes development with tempo.',
-  advanced:'Evaluate the resulting structure, initiative and long-term compensation. Calculate forcing replies before committing to a sacrifice.',
-  task:'After offering a pawn, name your three sources of compensation: lead in development, open files/diagonals, and initiative.',
-  idea:'King’s Gambit: 1.e4 e5 2.f4. Queen’s Gambit: 1.d4 d5 2.c4. The Queen’s Gambit is not technically a forced material sacrifice.'
- },
- openings:{
-  title:'Opening: build a sound position',
-  beginner:'Control the centre, develop knights and bishops, castle, and avoid moving the same piece repeatedly without a reason.',
-  club:'Learn plans and pawn structures, not only memorized moves. Know the typical break and the weakest square in your chosen opening.',
-  advanced:'Study critical branches, move-order subtleties and transpositions. Test your repertoire against common deviations.',
-  task:'For your next opening, write down the ideal square for each minor piece and the pawn break you want to prepare.',
-  idea:'A useful checklist: centre, development, king safety, coordination, then concrete tactics.'
- },
- middlegame:{
-  title:'Middlegame: make a plan',
-  beginner:'Improve your least active piece. Before attacking, make sure your pieces are coordinated and your king is safe.',
-  club:'Look for pawn breaks, weak squares, open files, outposts and favorable exchanges. A plan should improve something concrete.',
-  advanced:'Compare candidate moves, calculate forcing lines, and assess whether the position calls for prophylaxis, transformation or a direct attack.',
-  task:'Find your worst-placed piece, your opponent’s main threat and one pawn break. Choose a move that addresses at least one of them.',
-  idea:'Use the sequence: threats, candidate moves, calculation, final blunder-check.'
- },
- endgame:{
-  title:'Endgame: activate the king',
-  beginner:'The king becomes a strong piece. Bring it toward the centre, create a passed pawn and avoid passive defense.',
-  club:'Learn opposition, triangulation, rook activity, the rule of the square and basic theoretical positions.',
-  advanced:'Calculate precise rook endgames, fortress ideas, corresponding squares and practical drawing resources.',
-  task:'In a king-and-pawn ending, calculate the king route before pushing a pawn. Ask who reaches the key square first.',
-  idea:'In rook endings, activity often matters more than an extra pawn. Keep the rook active and cut off the enemy king.'
- }
+
+const trainingCatalog={
+ gambits:[
+  {title:"King's Gambit",level:1,desc:"An active, tactical gambit for learning development and initiative.",idea:"White offers the f-pawn to open lines and gain rapid development.",lines:[
+   ["e4","e5","f4","exf4","Nf3","g5","h4","g4","Ne5"],
+   ["e4","e5","f4","Bc5","Nf3","d6","b4"],
+   ["e4","e5","f4","d5","exd5","e4","d3"]
+  ]},
+  {title:"Evans Gambit",level:2,desc:"Sacrifice a pawn to gain tempi against Black's bishop and build a strong centre.",idea:"The typical plan is c3 and d4, opening the centre while Black is behind in development.",lines:[
+   ["e4","e5","Nf3","Nc6","Bc4","Bc5","b4","Bxb4","c3","Ba5","d4"],
+   ["e4","e5","Nf3","Nc6","Bc4","Bc5","b4","Bb6","a4"]
+  ]},
+  {title:"Danish Gambit",level:3,desc:"A sharper central gambit that prioritizes rapid piece activity.",idea:"White gives material for open diagonals and quick development.",lines:[
+   ["e4","e5","d4","exd4","c3","dxc3","Bc4","cxb2","Bxb2"],
+   ["e4","e5","d4","exd4","c3","d5","exd5","Qxd5"]
+  ]}
+ ],
+ openings:[
+  {title:"Italian Game",level:1,desc:"A classical opening that develops quickly and targets the centre.",idea:"Develop with Nf3 and Bc4, castle, then prepare d4 when the position allows.",lines:[
+   ["e4","e5","Nf3","Nc6","Bc4","Bc5","c3","Nf6","d3"],
+   ["e4","e5","Nf3","Nc6","Bc4","Nf6","d3","Bc5","c3"]
+  ]},
+  {title:"Queen's Gambit",level:2,desc:"Fight for central control and learn how pawn structures guide plans.",idea:"After c4, White pressures d5. If Black captures, White can often regain the pawn while gaining space.",lines:[
+   ["d4","d5","c4","e6","Nc3","Nf6","Bg5","Be7","e3"],
+   ["d4","d5","c4","dxc4","e3","Nf6","Bxc4"],
+   ["d4","Nf6","c4","e6","Nc3","Bb4","e3"]
+  ]},
+  {title:"Ruy Lopez",level:3,desc:"A strategic opening focused on pressure, development and long-term central play.",idea:"The bishop pressures the knight defending e5. White often castles and later builds a central pawn break.",lines:[
+   ["e4","e5","Nf3","Nc6","Bb5","a6","Ba4","Nf6","O-O","Be7","Re1"],
+   ["e4","e5","Nf3","Nc6","Bb5","Nf6","O-O","Nxe4","d4"]
+  ]}
+ ],
+ middlegame:[
+  {title:"Improve the worst-placed piece",level:1,desc:"Learn to make useful moves when there is no immediate tactic.",idea:"Compare every piece's activity and improve the least active one.",lines:[
+   ["e4","e5","Nf3","Nc6","Bc4","Bc5","d3","Nf6","Nc3","d6","O-O"],
+   ["e4","e5","Nf3","Nc6","Bc4","Nf6","d3","Bc5","Nc3","d6","O-O"]
+  ]},
+  {title:"Create and use a pawn break",level:2,desc:"Recognize when a central pawn push opens lines for your pieces.",idea:"Prepare d4 or f4 only when your pieces support the break.",lines:[
+   ["e4","e5","Nf3","Nc6","Bc4","Bc5","c3","Nf6","d4"],
+   ["e4","e5","Nf3","Nc6","Bc4","Nf6","d3","Bc5","c3","d6","d4"]
+  ]},
+  {title:"Calculate forcing moves",level:3,desc:"Build a candidate-move process using checks, captures and threats.",idea:"Calculate forcing replies first, then compare the resulting positions.",lines:[
+   ["e4","e5","Nf3","Nc6","Bc4","Bc5","c3","Nf6","d4","exd4","cxd4"],
+   ["e4","e5","Nf3","Nc6","Bc4","Nf6","d3","Bc5","c3","d6","O-O"]
+  ]}
+ ],
+ endgame:[
+  {title:"King and pawn basics",level:1,desc:"Practice king activity, opposition and creating a passed pawn.",idea:"The king is an active piece in the endgame. Calculate the route before pushing pawns.",fen:"8/8/8/3k4/8/4K3/4P3/8 w - - 0 1",lines:[["Kd3","Ke5","Ke3","Kd5","Kd3"]]},
+  {title:"Rook activity",level:2,desc:"Learn why active rook placement and cutting off the enemy king matter.",idea:"Keep the rook active, attack pawns from behind and avoid passive defense.",fen:"8/5pk1/6p1/8/4R3/6P1/5PK1/8 w - - 0 1",lines:[["Kf1","Kf6","Ke2","Ke5","Ke3"]]},
+  {title:"Convert a technical advantage",level:3,desc:"Practice improving the king and creating a second weakness.",idea:"Improve your king before committing pawns. Force the defender to cover multiple targets.",fen:"8/5pk1/6p1/5p2/5P2/6P1/5K2/8 w - - 0 1",lines:[["Ke3","Kf6","Kd4","Ke6","Kc5"]]}
+ ]
 };
+let activeTraining=null,trainingGame=null,trainingHistory=[],trainingLineIndex=0,trainingSelected=null;
+const trainingPiece={wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟"};
+function levelRank(){return {beginner:1,club:2,advanced:3}[$('trainingLevel').value]||1}
 function renderTraining(){
- const topic=$('trainingTopic').value,level=$('trainingLevel').value,lesson=lessons[topic];
- const title=topic==='gambits'?t('gambitLesson'):topic==='openings'?t('openingLesson'):topic==='middlegame'?t('middleLesson'):t('endgameLesson');
- $('trainingContent').innerHTML='<h3>'+title+'</h3><p>'+lesson[level]+'</p><div class="row"><b>'+t('variation')+'</b><span>'+lesson.idea+'</span></div><p><b>'+t('trainingTip')+':</b> '+lesson.task+'</p>';
+ const topic=$('trainingTopic').value,rank=levelRank();
+ const labels={beginner:"Beginner",club:"Club player",advanced:"Advanced"};
+ $('trainingContent').innerHTML='<p class="mute">Choose your playing strength. Chessleak will suggest suitable training lines for the selected topic.</p><p><b>'+labels[$('trainingLevel').value]+'</b> · '+({gambits:"Gambits",openings:"Openings",middlegame:"Middlegame",endgame:"Endgame"}[topic])+'</p>';
+ const choices=trainingCatalog[topic].filter(x=>x.level<=rank);
+ $('trainingSuggestions').innerHTML='<h3>Suggested training</h3>'+choices.map((x,i)=>'<article class="training-card"><h3>'+x.title+'</h3><p>'+x.desc+'</p><small>'+x.idea+'</small><br><button class="primary" data-training-start="'+i+'">Start</button></article>').join('');
+ $('trainingGame').hidden=true;
+ $('trainingSuggestions').hidden=false;
+ $('trainingSuggestions').querySelectorAll('[data-training-start]').forEach(b=>b.onclick=()=>startTraining(choices[+b.dataset.trainingStart]));
 }
-$('trainingTopic').onchange=renderTraining;$('trainingLevel').onchange=renderTraining;
-let ladderIndex=0,ladderSolved=0,ladderActive=false;
-function updateLadder(){
- $('puzzleProgress').textContent=ladderSolved+'/'+puzzles.length;
- $('puzzleLevel').textContent=ladderIndex+1;
- $('puzzleLadderStatus').textContent=ladderActive?(ladderIndex>=puzzles.length?'All available puzzles completed.':'Solve the current position in the board above.'):'Analyze games first to create puzzles from your own mistakes.';
+function startTraining(course){
+ activeTraining=course;trainingLineIndex=0;trainingSelected=null;
+ trainingGame=new Chess(course.fen||undefined);
+ trainingHistory=[trainingGame.fen()];
+ $('trainingGame').hidden=false;$('trainingSuggestions').hidden=true;
+ $('trainingGameTitle').textContent=course.title;
+ $('trainingCoachText').textContent=course.desc+' '+course.idea;
+ drawTrainingBoard();updateTrainingCoach();
+ $('trainingGame').scrollIntoView({behavior:'smooth',block:'start'});
 }
-$('startPuzzleLadder').onclick=()=>{
- if(!puzzles.length){$('puzzleLadderStatus').textContent=t('enter');return}
- ladderIndex=0;ladderSolved=0;ladderActive=true;idx=0;showPuzzle();$('puz').scrollIntoView({behavior:'smooth',block:'center'});updateLadder();
-};
-const originalClick=click;
-click=function(s){
- const before=msg&&msg.key==='right';
- originalClick(s);
- if(!before&&msg&&msg.key==='right'&&ladderActive){
-  ladderSolved++;ladderIndex++;
-  if(ladderIndex<puzzles.length){idx=ladderIndex;setTimeout(showPuzzle,450)}
-  else{$('puzzleLadderStatus').textContent='Training complete. You solved every available puzzle.'}
-  updateLadder();
+function currentTrainingCandidates(){
+ const hist=trainingGame.history();
+ return activeTraining.lines.filter(line=>line.slice(0,hist.length).every((m,i)=>m===hist[i])&&line.length>hist.length).map(line=>line[hist.length]).filter((v,i,a)=>a.indexOf(v)===i);
+}
+function updateTrainingCoach(){
+ const hist=trainingGame.history(),turn=trainingGame.turn();
+ const candidates=currentTrainingCandidates();
+ if(trainingGame.game_over()){
+  $('trainingCoachText').textContent='This line has reached a finished position. Restart to practise it again.';
+  $('trainingChoices').innerHTML='<button id="trainingAgain">Restart line</button>';
+  $('trainingAgain').onclick=()=>startTraining(activeTraining);return;
  }
+ if(turn==='w'){
+  $('trainingCoachText').textContent='Your move. Choose a legal move on the board. Suggested continuation: '+(candidates.join(' / ')||'Find the best plan yourself')+'.';
+  $('trainingChoices').innerHTML='<p class="mute">You are playing White. Try to find the move from the lesson, then compare it with the suggested continuation.</p>';
+ }else{
+  $('trainingCoachText').textContent='Black to move. Choose how your opponent responds. The trainer will then explain your next decision.';
+  $('trainingChoices').innerHTML=candidates.map(m=>'<button class="choice" data-opponent="'+m+'">Opponent plays '+m+'</button>').join('')||'<button class="choice" data-opponent="auto">Continue with a legal opponent move</button>';
+  $('trainingChoices').querySelectorAll('[data-opponent]').forEach(b=>b.onclick=()=>playTrainingOpponent(b.dataset.opponent));
+ }
+ $('trainingMoveList').textContent=hist.length?'Moves: '+hist.map((m,i)=>(i%2===0?Math.floor(i/2+1)+'. ':'')+m).join(' '):'Starting position';
+}
+function drawTrainingBoard(highlight=[]){
+ const board=$('trainingBoard');board.innerHTML='';
+ for(let i=0;i<64;i++){
+  const r=7-Math.floor(i/8),f=i%8,sq='abcdefgh'[f]+(r+1),piece=trainingGame.get(sq);
+  const btn=document.createElement('button');btn.className='sq'+((r+f)%2?' d':'')+(piece&&piece.color==='w'?' w':'')+(sq===trainingSelected?' sel':'')+(highlight.includes(sq)?' hint':'');
+  btn.textContent=piece?trainingPiece[piece.color+piece.type]:'';btn.setAttribute('aria-label',sq+(piece?' '+piece.color+' '+piece.type:''));btn.onclick=()=>trainingSquareClick(sq);
+  if(f===0)btn.dataset.r=r+1;if(r===0)btn.dataset.f='abcdefgh'[f];board.appendChild(btn);
+ }
+}
+function trainingSquareClick(square){
+ if(trainingGame.game_over()||trainingGame.turn()!=='w')return;
+ const piece=trainingGame.get(square);
+ if(piece&&piece.color==='w'){trainingSelected=square;drawTrainingBoard();return}
+ if(!trainingSelected)return;
+ const move=trainingGame.move({from:trainingSelected,to:square,promotion:'q'});
+ if(!move){$('trainingCoachText').textContent='That move is not legal. Choose a highlighted legal destination.';return}
+ trainingSelected=null;trainingHistory.push(trainingGame.fen());drawTrainingBoard([move.from,move.to]);updateTrainingCoach();
+ const line=currentTrainingCandidates();
+ if(line.length===0)$('trainingCoachText').textContent+=' You have left the prepared line, but legal play remains available.';
+}
+function playTrainingOpponent(move){
+ if(trainingGame.turn()!=='b')return;
+ let played=null;
+ if(move==='auto'){const legal=trainingGame.moves({verbose:true});played=legal[0]||null;if(played)trainingGame.move(played)}
+ else played=trainingGame.move(move);
+ if(!played){$('trainingCoachText').textContent='That branch is not available in this position. Restart the line.';return}
+ trainingHistory.push(trainingGame.fen());drawTrainingBoard([played.from,played.to]);updateTrainingCoach();
+}
+$('trainingBack').onclick=()=>{
+ if(!trainingGame||trainingHistory.length<2)return;
+ trainingHistory.pop();trainingGame=new Chess(trainingHistory[trainingHistory.length-1]);trainingSelected=null;drawTrainingBoard();updateTrainingCoach();
 };
+$('trainingRestart').onclick=()=>{if(activeTraining)startTraining(activeTraining)};
+$('trainingHint').onclick=()=>{
+ if(!trainingGame)return;
+ const c=currentTrainingCandidates();
+ $('trainingCoachText').textContent=trainingGame.turn()==='w'?'Try '+(c.join(' or ')||'a move that improves your position')+'. Think about the reason before playing.':'Choose an opponent response to explore a different branch.';
+};
+$('trainingTopic').onchange=renderTraining;$('trainingLevel').onchange=renderTraining;
 
 renderTraining();updateLadder();translate();
 </script>
