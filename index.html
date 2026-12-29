@@ -447,52 +447,52 @@ $('lang').onchange=()=>{lang=$('lang').value;try{localStorage.setItem('cl-lang',
 
 const trainingCatalog={
  gambits:[
-  {title:"Queen's Gambit (Damengambit)",level:1,desc:"A classical fight for the centre. The offered c-pawn is often recoverable, so this is not necessarily a true material sacrifice.",idea:"After 1.d4 d5 2.c4, White pressures d5 and aims for central control and smooth development.",lines:[
+  {title:"Queen's Gambit (Damengambit)",level:1,desc:"A classical fight for the centre. The offered c-pawn is often recoverable, so this is not necessarily a true material sacrifice.",idea:"After 1.d4 d5 2.c4, White pressures d5 and aims for central control and smooth development.",how:["Spiele 1.d4 und beanspruche Raum im Zentrum.","Setze mit c4 den d5-Bauern unter Druck. Das ist das typische Gambit-Angebot.","Entwickle Springer und Läufer, zum Beispiel Nc3 und Bg5. Kämpfe um das Zentrum.","Wenn Schwarz c4 nimmt, hole den Bauern oft mit e3 und Bxc4 zurück. Entwickle dich dabei mit Tempo.","Rochiere und baue Druck im Zentrum auf. Du musst den Bauern nicht um jeden Preis sofort zurückgewinnen."],lines:[
    ["d4","d5","c4","e6","Nc3","Nf6","Bg5","Be7","e3","O-O","Nf3"],
    ["d4","d5","c4","dxc4","e3","Nf6","Bxc4","e6","Nf3","c5"],
    ["d4","Nf6","c4","e6","Nc3","d5","Nf3","Be7","Bg5"]
   ]},
-  {title:"King's Gambit (Königsgambit)",level:2,desc:"A sharp open-game gambit. White offers the f-pawn for rapid development and attacking chances.",idea:"After 1.e4 e5 2.f4, White seeks open lines and quick piece activity. Black can accept or decline.",lines:[
+  {title:"King's Gambit (Königsgambit)",level:2,desc:"A sharp open-game gambit. White offers the f-pawn for rapid development and attacking chances.",idea:"After 1.e4 e5 2.f4, White seeks open lines and quick piece activity. Black can accept or decline.",how:["Beginne mit e4 und öffne Linien für deine Figuren.","Spiele f4: Du bietest den f-Bauern an, um das Zentrum und schnelle Entwicklung zu bekommen.","Entwickle den Springer nach f3 und greife den Bauern e5 beziehungsweise die schwarze Königsstellung an.","Entwickle zügig, öffne Linien und rochiere, sobald es sicher ist. Vermeide unnötige Bauernzüge.","Nutze deinen Entwicklungsvorsprung für Initiative. Wenn du zu langsam bist, kann der geopferte Bauer zum Nachteil werden."],lines:[
    ["e4","e5","f4","exf4","Nf3","g5","h4","g4","Ne5"],
    ["e4","e5","f4","Bc5","Nf3","d6","b4"],
    ["e4","e5","f4","d5","exd5","e4","d3"]
   ]},
-  {title:"Evans Gambit",level:2,desc:"White gives a pawn to gain tempi against Black's bishop and build a strong centre.",idea:"The typical plan is c3 and d4, opening the centre while Black is behind in development.",lines:[
+  {title:"Evans Gambit",level:2,desc:"White gives a pawn to gain tempi against Black's bishop and build a strong centre.",idea:"The typical plan is c3 and d4, opening the centre while Black is behind in development.",how:["Spiele e4 und entwickle den Königspringer nach f3.","Entwickle den Läufer nach c4 und provoziere die passende Läuferstellung von Schwarz.","Spiele b4 und biete den Bauern an, um den schwarzen Läufer zu vertreiben und Zeit zu gewinnen.","Nach der Annahme folgt meist c3: Bereite d4 vor und baue ein starkes Zentrum.","Öffne mit d4 das Zentrum, während Schwarz noch mit der Entwicklung beschäftigt ist. Entwickle weiter und rochiere."],lines:[
    ["e4","e5","Nf3","Nc6","Bc4","Bc5","b4","Bxb4","c3","Ba5","d4"],
    ["e4","e5","Nf3","Nc6","Bc4","Bc5","b4","Bb6","a4"],
    ["e4","e5","Nf3","Nc6","Bc4","Nf6","b4"]
   ]},
-  {title:"Vienna Gambit (Wiener Gambit)",level:2,desc:"A lively option in the Vienna Game where White offers the f-pawn for active development.",idea:"After 1.e4 e5 2.Nc3 Nf6 3.f4, White challenges the centre and prepares quick development.",lines:[
+  {title:"Vienna Gambit (Wiener Gambit)",level:2,desc:"A lively option in the Vienna Game where White offers the f-pawn for active development.",idea:"After 1.e4 e5 2.Nc3 Nf6 3.f4, White challenges the centre and prepares quick development.",how:["Beginne mit e4 und entwickle den Damenspringer nach c3.","Wenn Schwarz ...Nf6 spielt, spiele f4 und unterstütze den Bauern e4.","Schwarz kann im Zentrum kontern oder den f-Bauern nehmen. Prüfe zuerst, welche Antwort tatsächlich gespielt wurde.","Entwickle den Königspringer und öffne Linien, ohne deine Entwicklung zu vernachlässigen.","Nutze Raum und aktive Figuren. Ein Angriff funktioniert nur, wenn genügend Figuren mitspielen."],lines:[
    ["e4","e5","Nc3","Nf6","f4","d5","fxe5","Nxe4","Nf3"],
    ["e4","e5","Nc3","Nf6","f4","exf4","e5","Qe7","Qe2"],
    ["e4","e5","Nc3","Nc6","f4","exf4","Nf3"]
   ]},
-  {title:"Smith-Morra Gambit",level:2,desc:"Against the Sicilian, White offers a central pawn for open files and fast piece development.",idea:"After 1.e4 c5 2.d4 cxd4 3.c3, White aims for rapid development and pressure on the open c- and d-files.",lines:[
+  {title:"Smith-Morra Gambit",level:2,desc:"Against the Sicilian, White offers a central pawn for open files and fast piece development.",idea:"After 1.e4 c5 2.d4 cxd4 3.c3, White aims for rapid development and pressure on the open c- and d-files.",how:["Spiele e4 und antworte auf ...c5 mit d4, um das Zentrum zu öffnen.","Nach ...cxd4 spiele c3. Du bietest den c-Bauern an, um schnelle Entwicklung zu erhalten.","Wenn Schwarz auf c3 nimmt, nimm mit dem Springer zurück und entwickle eine Figur.","Entwickle Nf3 und Bc4, kontrolliere die offenen Linien und bringe den König in Sicherheit.","Setze Schwarz mit aktiven Figuren unter Druck. Tausche nicht gedankenlos ab, wenn du von deinem Entwicklungsvorsprung lebst."],lines:[
    ["e4","c5","d4","cxd4","c3","dxc3","Nxc3","Nc6","Nf3","d6","Bc4"],
    ["e4","c5","d4","cxd4","c3","Nf6","e5","Nd5","cxd4"],
    ["e4","c5","d4","cxd4","c3","dxc3","Bc4"]
   ]},
-  {title:"Danish Gambit (Nordisches Gambit)",level:3,desc:"A very direct gambit in which White may offer one or two pawns for open diagonals and rapid development.",idea:"White develops the bishops actively and tries to use the lead in development before Black consolidates.",lines:[
+  {title:"Danish Gambit (Nordisches Gambit)",level:3,desc:"A very direct gambit in which White may offer one or two pawns for open diagonals and rapid development.",idea:"White develops the bishops actively and tries to use the lead in development before Black consolidates.",how:["Spiele e4 und fordere das Zentrum mit d4 heraus.","Nach ...exd4 spiele c3: Du bietest einen weiteren Bauern an, um Linien zu öffnen.","Wenn Schwarz c3 nimmt, entwickle den Läufer nach c4 oder nimm mit dem Springer zurück, je nach Variante.","Bringe den Läufer nach b2 beziehungsweise c4 und richte deine Figuren auf das Zentrum und den schwarzen König aus.","Du hast Material abgegeben: Entwickle schnell und nutze offene Diagonalen. Wenn du zu langsam spielst, verschwindet deine Kompensation."],lines:[
    ["e4","e5","d4","exd4","c3","dxc3","Bc4","cxb2","Bxb2"],
    ["e4","e5","d4","exd4","c3","dxc3","Nxc3","Bb4","Bc4"],
    ["e4","e5","d4","exd4","c3","d5","exd5","Qxd5"]
   ]},
-  {title:"Scotch Gambit (Schottisches Gambit)",level:2,desc:"White uses an early central pawn exchange to open lines and develop actively.",idea:"After 1.e4 e5 2.Nf3 Nc6 3.d4 exd4 4.Bc4, White targets f7 and seeks quick castling.",lines:[
+  {title:"Scotch Gambit (Schottisches Gambit)",level:2,desc:"White uses an early central pawn exchange to open lines and develop actively.",idea:"After 1.e4 e5 2.Nf3 Nc6 3.d4 exd4 4.Bc4, White targets f7 and seeks quick castling.",how:["Spiele e4 und entwickle den Königspringer nach f3.","Spiele d4, um das Zentrum sofort zu öffnen.","Nach ...exd4 entwickle den Läufer nach c4. Das ist der typische Übergang ins Schottische Gambit.","Bereite c3 und d4-Druck vor oder rochiere, wenn es taktisch passt.","Der Läufer auf c4 schaut auf f7. Entwickle weitere Figuren und nutze offene Linien, statt zu früh allein anzugreifen."],lines:[
    ["e4","e5","Nf3","Nc6","d4","exd4","Bc4","Bc5","c3","Nf6","e5"],
    ["e4","e5","Nf3","Nc6","d4","exd4","Bc4","Nf6","O-O","Nxe4","Re1"],
    ["e4","e5","Nf3","Nc6","d4","exd4","Bc4","Be7","c3"]
   ]},
-  {title:"Budapest Gambit",level:3,desc:"Black offers a central pawn to gain active piece play against White's centre.",idea:"After 1.d4 Nf6 2.c4 e5, Black challenges d4 immediately and develops with tempo after dxe5.",lines:[
+  {title:"Budapest Gambit",level:3,desc:"Black offers a central pawn to gain active piece play against White's centre.",idea:"After 1.d4 Nf6 2.c4 e5, Black challenges d4 immediately and develops with tempo after dxe5.",how:["Als Schwarz beginnst du mit ...Nf6 und greifst das Zentrum an.","Nach 1.d4 Nf6 2.c4 spiele ...e5: Du bietest den e-Bauern an, um das weiße Zentrum herauszufordern.","Wenn Weiß dxe5 spielt, entwickle den Springer aktiv nach g4 oder e4.","Greife den Bauern e5 an und entwickle weitere Figuren mit Tempo. Vermeide, dieselbe Figur ohne Grund mehrfach zu ziehen.","Du spielst auf Aktivität und Entwicklung als Ausgleich für den Bauern. Versuche, den weißen Aufbau zu stören."],lines:[
    ["d4","Nf6","c4","e5","dxe5","Ng4","Nf3","Nc6","Bf4","Qe7"],
    ["d4","Nf6","c4","e5","dxe5","Ng4","e4","Nxe5","f4","Nec6"],
    ["d4","Nf6","c4","e5","dxe5","Ne4","Nf3","Bb4+"]
   ]},
-  {title:"Albin Countergambit (Albins Gegengambit)",level:3,desc:"Black counters the Queen's Gambit with an immediate central pawn offer and active piece play.",idea:"After 1.d4 d5 2.c4 e5, Black aims to establish a dangerous advanced d-pawn and create counterplay.",lines:[
+  {title:"Albin Countergambit (Albins Gegengambit)",level:3,desc:"Black counters the Queen's Gambit with an immediate central pawn offer and active piece play.",idea:"After 1.d4 d5 2.c4 e5, Black aims to establish a dangerous advanced d-pawn and create counterplay.",how:["Als Schwarz antwortest du auf 1.d4 d5 2.c4 mit ...e5.","Du bietest den e-Bauern an. Nimmt Weiß auf e5, schiebe den d-Bauern nach d4.","Der vorgerückte d-Bauer gewinnt Raum und kann die weißen Figuren stören.","Unterstütze den Bauern und entwickle Figuren, zum Beispiel mit ...Nc6. Achte auf Schachs und taktische Drohungen.","Der d-Bauer ist dein Trumpf, aber auch ein mögliches Ziel. Nutze ihn für Initiative und entwickle dich weiter."],lines:[
    ["d4","d5","c4","e5","dxe5","d4","e3","Bb4+","Bd2","dxe3","fxe3"],
    ["d4","d5","c4","e5","dxe5","d4","Nf3","Nc6","a3"],
    ["d4","d5","c4","e5","dxe5","d4","Nf3","Nc6","g3"]
   ]},
-  {title:"Benko Gambit",level:3,desc:"Black offers a queenside pawn for long-term pressure on the a- and b-files and active piece play.",idea:"After 1.d4 Nf6 2.c4 c5 3.d5 b5, Black seeks lasting queenside activity rather than a quick attack.",lines:[
+  {title:"Benko Gambit",level:3,desc:"Black offers a queenside pawn for long-term pressure on the a- and b-files and active piece play.",idea:"After 1.d4 Nf6 2.c4 c5 3.d5 b5, Black seeks lasting queenside activity rather than a quick attack.",how:["Als Schwarz beginne mit ...Nf6 und ...c5, um das Zentrum anzugreifen.","Nach d5 spiele ...b5 und biete den b-Bauern an. Das ist das typische Benko-Gambit.","Nach cxb5 spiele ...a6, um die Bauernstruktur am Damenflügel zu öffnen.","Öffne die a- und b-Linien und entwickle den Läufer nach a6 oder g7.","Dein langfristiger Ausgleich ist Druck am Damenflügel. Spiele aktiv auf den offenen Linien, statt nur den Bauern zurückzujagen."],lines:[
    ["d4","Nf6","c4","c5","d5","b5","cxb5","a6","bxa6","Bxa6"],
    ["d4","Nf6","c4","c5","d5","b5","cxb5","a6","b6","Qxb6"],
    ["d4","Nf6","c4","c5","d5","b5","cxb5","a6","bxa6","g6"]
@@ -564,16 +564,20 @@ function currentTrainingCandidates(){
 function updateTrainingCoach(){
  const hist=trainingGame.history(),turn=trainingGame.turn();
  const candidates=currentTrainingCandidates();
+ const guide=activeTraining.how||[];
+ const guideIndex=Math.min(Math.floor(hist.length/2),Math.max(0,guide.length-1));
+ const explanation=guide.length?'Coach-Tipp: '+guide[guideIndex]+' ':'';
+
  if(trainingGame.game_over()){
   $('trainingCoachText').textContent='This line has reached a finished position. Restart to practise it again.';
   $('trainingChoices').innerHTML='<button id="trainingAgain">Restart line</button>';
   $('trainingAgain').onclick=()=>startTraining(activeTraining);return;
  }
  if(turn==='w'){
-  $('trainingCoachText').textContent='Your move. Choose a legal move on the board. Suggested continuation: '+(candidates.join(' / ')||'Find the best plan yourself')+'.';
+  $('trainingCoachText').textContent=explanation+'Your move. Choose a legal move on the board. Suggested continuation: '+(candidates.join(' / ')||'Find the best plan yourself')+'.';
   $('trainingChoices').innerHTML='<p class="mute">You are playing White. Try to find the move from the lesson, then compare it with the suggested continuation.</p>';
  }else{
-  $('trainingCoachText').textContent='Black to move. Choose how your opponent responds. The trainer will then explain your next decision.';
+  $('trainingCoachText').textContent=explanation+'Black to move. Choose how your opponent responds. The trainer will then explain your next decision.';
   $('trainingChoices').innerHTML=candidates.map(m=>'<button class="choice" data-opponent="'+m+'">Opponent plays '+m+'</button>').join('')||'<button class="choice" data-opponent="auto">Continue with a legal opponent move</button>';
   $('trainingChoices').querySelectorAll('[data-opponent]').forEach(b=>b.onclick=()=>playTrainingOpponent(b.dataset.opponent));
  }
