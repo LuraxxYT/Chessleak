@@ -581,6 +581,29 @@ $('trainingHint').onclick=()=>{
 };
 $('trainingTopic').onchange=renderTraining;$('trainingLevel').onchange=renderTraining;
 
+
+let ladderIndex=0,ladderSolved=0,ladderActive=false;
+function updateLadder(){
+ $('puzzleProgress').textContent=ladderSolved+'/'+puzzles.length;
+ $('puzzleLevel').textContent=ladderIndex+1;
+ $('puzzleLadderStatus').textContent=ladderActive?(ladderIndex>=puzzles.length?'All available puzzles completed.':'Solve the current position in the board above.'):'Analyze games first to create puzzles from your own mistakes.';
+}
+$('startPuzzleLadder').onclick=()=>{
+ if(!puzzles.length){$('puzzleLadderStatus').textContent=t('enter');return}
+ ladderIndex=0;ladderSolved=0;ladderActive=true;idx=0;showPuzzle();$('puz').scrollIntoView({behavior:'smooth',block:'center'});updateLadder();
+};
+const originalClick=click;
+click=function(s){
+ const before=msg&&msg.key==='right';
+ originalClick(s);
+ if(!before&&msg&&msg.key==='right'&&ladderActive){
+  ladderSolved++;ladderIndex++;
+  if(ladderIndex<puzzles.length){idx=ladderIndex;setTimeout(showPuzzle,450)}
+  else{$('puzzleLadderStatus').textContent='Training complete. You solved every available puzzle.'}
+  updateLadder();
+ }
+};
+
 renderTraining();updateLadder();translate();
 </script>
 </body>
