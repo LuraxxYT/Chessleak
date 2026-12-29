@@ -42,9 +42,9 @@ small,.mute{color:var(--mute)}
 .bar i:nth-child(1){background:var(--good)}.bar i:nth-child(2){background:var(--mute)}.bar i:nth-child(3){background:var(--bad)}
 .row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:8px 0}
 #board{display:grid;grid-template-columns:repeat(8,1fr);width:100%;max-width:440px;margin:auto;border:6px solid var(--line);border-radius:8px}
-.sq{aspect-ratio:1;padding:0;border:0;border-radius:0;background:#e9e2cf;display:flex;align-items:center;justify-content:center;font-size:min(8.5vw,42px);line-height:1;color:#111}
-.sq.d{background:#7766b8}
-.sq.sel,.sq.hint{box-shadow:inset 0 0 0 4px var(--gold)}
+.sq{aspect-ratio:1;padding:0;border:0;border-radius:0;background:#eeeed2;display:flex;align-items:center;justify-content:center;font-size:min(8.5vw,42px);line-height:1;color:#111}
+.sq.d{background:#769656}
+.sq.sel,.sq.hint{box-shadow:inset 0 0 0 4px #f6f669}.sq{transition:background-color .16s ease,filter .16s ease;animation:squareIn .16s ease both}.sq.dot{background-image:radial-gradient(circle,#285b24aa 18%,transparent 20%)}@keyframes squareIn{from{filter:brightness(1.25)}to{filter:brightness(1)}}
 .sq.dot{background-image:radial-gradient(circle,#0a7cffaa 18%,transparent 20%)}
 .sq.w{color:#fff;text-shadow:0 0 2px #000,0 0 3px #000}
 .actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
@@ -71,7 +71,7 @@ h1{max-width:18ch}
 <body>
 <header class="wrap">
   <div class="brand"><img src="chessleak-logo.svg" alt="">Chessleak</div>
-  <button id="lang"></button>
+  <select id="lang" aria-label="Language"><option value="en">🌐 English</option><option value="de">🌐 Deutsch</option><option value="es">Español</option><option value="fr">Français</option><option value="pt">Português</option><option value="it">Italiano</option><option value="nl">Nederlands</option><option value="pl">Polski</option><option value="tr">Türkçe</option><option value="ru">Русский</option><option value="uk">Українська</option><option value="ja">日本語</option><option value="zh">中文</option></select>
 </header>
 <main class="wrap">
   <h1 data-t="title"></h1>
@@ -84,6 +84,7 @@ h1{max-width:18ch}
     <button id="go" class="primary" data-t="go"></button>
     <button id="stop" data-t="stop" hidden></button>
   </div>
+  <p id="controlHelp" class="mute" aria-live="polite"></p>
   <progress id="prog" max="1" value="0" hidden></progress>
   <p id="status" role="status"></p>
   <div id="out"></div>
@@ -91,6 +92,31 @@ h1{max-width:18ch}
     <div id="board"></div>
     <div><h2 data-t="puzzle"></h2><p id="ptext"></p><p id="pmsg" role="status"></p><div class="actions"><button id="solve" data-t="solve"></button><button id="next" class="primary" data-t="next"></button><a id="glink" class="btn" data-t="game" target="_blank" rel="noopener"></a><a id="alink" class="btn" data-t="analysis" target="_blank" rel="noopener"></a></div></div>
   </section>
+
+  <section id="training">
+    <h2 data-t="trainingTitle">Chess training</h2>
+    <p class="mute" data-t="trainingLead">Focused lessons for every phase of the game.</p>
+    <div class="fields">
+      <label><span data-t="trainingTopic">Training topic</span>
+        <select id="trainingTopic">
+          <option value="gambits">Gambits</option><option value="openings">Openings</option>
+          <option value="middlegame">Middlegame</option><option value="endgame">Endgame</option>
+        </select>
+      </label>
+      <label><span data-t="trainingLevel">Level</span>
+        <select id="trainingLevel"><option value="beginner">Beginner</option><option value="club" selected>Club player</option><option value="advanced">Advanced</option></select>
+      </label>
+    </div>
+    <div id="trainingContent" aria-live="polite"></div>
+  </section>
+  <section id="puzzleTraining">
+    <h2 data-t="puzzleLadder">Progressive chess puzzles</h2>
+    <p class="mute" data-t="puzzleLadderLead">Solve easier positions first. Each correct answer unlocks a harder puzzle from your analyzed games.</p>
+    <div class="stats"><div><div class="big" id="puzzleProgress">0/0</div><small data-t="puzzleProgressLabel">Progress</small></div><div><div class="big" id="puzzleLevel">1</div><small data-t="puzzleLevelLabel">Current level</small></div></div>
+    <p id="puzzleLadderStatus" role="status" class="mute"></p>
+    <button id="startPuzzleLadder" class="primary" data-t="startPuzzleLadder">Start puzzle training</button>
+  </section>
+
   <section id="coach">
     <h2 data-t="coach"></h2><p class="mute" data-t="coachLead"></p>
     <div class="fields">
@@ -125,20 +151,45 @@ leak:'Dein größtes Leck',clean:'Kein Leck gefunden',cleanTip:'Starke Partien. 
 tips:['Entwickle deine Leichtfiguren, rochiere früh und lerne eine Eröffnung pro Farbe.','Prüfe vor jedem Zug Schachs, Schlagzüge und Drohungen des Gegners. Löse täglich Taktikaufgaben.','Aktiviere den König und übe Bauern- und Turmendspiele.'],
 time:'Du verlierst auch oft auf Zeit: spiele mit Inkrement und zieh anfangs schneller.',per:'grobe Fehler je 100 Züge',bl:'Grobe Fehler',mi:'Fehler',acpl:'Ø Centibauern-Verlust',results:'Ergebnisse',record:'{0} Siege, {1} Remis, {2} Niederlagen',white:'Mit Weiß',black:'Mit Schwarz',lost:'Niederlagen durch',why:{checkmated:'Matt',resigned:'Aufgabe',timeout:'Zeit',abandoned:'Verlassen'},rating:'Rating',change:'Veränderung in diesen Partien',open:'Deine Eröffnungen',score:'Punkte',
 turn:['Weiß','Schwarz'],ptext:'Puzzle {0} von {1}. {2} am Zug (Zug {3}). Du hast {4} gespielt. Finde den besseren Zug!',right:'✅ Richtig!',wrong:'❌ Nicht der Engine-Zug. Versuch es nochmal.',sol:'Lösung: {0} → {1}'}};
+
+L.en.trainingTitle='Train like a complete chess player';L.en.trainingLead='Choose a skill and level. Each lesson includes a practical idea and a position to think through.';
+L.en.trainingTopic='Training topic';L.en.trainingLevel='Level';L.en.puzzleLadder='Progressive chess puzzles';L.en.puzzleLadderLead='Start with easier positions. Correct solutions move you to tougher puzzles.';L.en.puzzleProgressLabel='Solved';L.en.puzzleLevelLabel='Difficulty';L.en.startPuzzleLadder='Start puzzle training';
+L.en.controlHelp='50 games gives a broader sample but takes longer. Deep uses longer engine calculations. All includes bullet, blitz and rapid games.';
+L.en.errorDetails='Detailed move-by-move feedback';L.en.errorIntro='These are the biggest evaluation drops in your games. The best move is shown beside the move you played.';
+L.en.played='Played';L.en.best='Best move';L.en.evalDrop='Evaluation loss';L.en.phaseLabel='Game phase';L.en.openingLesson='Opening principles';L.en.gambitLesson='Gambit ideas';L.en.middleLesson='Middlegame plans';L.en.endgameLesson='Endgame technique';L.en.trainingTip='Training task';L.en.variation='Typical idea';L.en.puzzleCorrect='Correct. Next puzzle unlocked.';L.en.puzzleWrong='Not quite. Try to find the strongest continuation.';
+L.de.trainingTitle='Trainiere alle Bereiche des Schachs';L.de.trainingLead='Wähle Thema und Niveau. Jede Lektion enthält eine praktische Idee und eine Denkaufgabe.';
+L.de.trainingTopic='Trainingsthema';L.de.trainingLevel='Niveau';L.de.puzzleLadder='Schachrätsel mit steigendem Schwierigkeitsgrad';L.de.puzzleLadderLead='Beginne mit leichteren Stellungen. Richtige Lösungen schalten schwierigere Rätsel frei.';L.de.puzzleProgressLabel='Gelöst';L.de.puzzleLevelLabel='Schwierigkeit';L.de.startPuzzleLadder='Rätseltraining starten';
+L.de.controlHelp='50 Partien liefern eine breitere Datengrundlage, brauchen aber länger. Deep rechnet länger mit Stockfish. All umfasst Bullet, Blitz und Rapid.';
+L.de.errorDetails='Detaillierte Zug-für-Zug-Analyse';L.de.errorIntro='Hier siehst du die größten Bewertungsverluste deiner Partien. Der beste Zug wird mit deinem gespielten Zug verglichen.';
+L.de.played='Gespielt';L.de.best='Bester Zug';L.de.evalDrop='Bewertungsverlust';L.de.phaseLabel='Spielphase';L.de.openingLesson='Eröffnungsprinzipien';L.de.gambitLesson='Gambit-Ideen';L.de.middleLesson='Pläne im Mittelspiel';L.de.endgameLesson='Endspieltechnik';L.de.trainingTip='Trainingsaufgabe';L.de.variation='Typische Idee';L.de.puzzleCorrect='Richtig. Das nächste Rätsel ist freigeschaltet.';L.de.puzzleWrong='Noch nicht. Suche nach der stärksten Fortsetzung.';
+const EXTRA_LANGS={
+es:{title:'Encuentra dónde pierdes puntos',lead:'Analiza tus partidas y descubre tus errores.',go:'Analizar',stop:'Detener',games:'partidas',fast:'Rápido',normal:'Normal',deep:'Profundo',all:'Todos los ritmos',trainingTitle:'Entrena todas las fases del ajedrez',trainingTopic:'Tema de entrenamiento',trainingLevel:'Nivel',puzzleLadder:'Problemas de dificultad progresiva',startPuzzleLadder:'Empezar entrenamiento'},
+fr:{title:'Découvrez où vous perdez des points',lead:'Analysez vos parties et comprenez vos erreurs.',go:'Analyser',stop:'Arrêter',games:'parties',fast:'Rapide',normal:'Normal',deep:'Approfondi',all:'Toutes les cadences',trainingTitle:'Entraînez toutes les phases',trainingTopic:'Thème',trainingLevel:'Niveau',puzzleLadder:'Problèmes de difficulté progressive',startPuzzleLadder:'Commencer'},
+pt:{title:'Descubra onde perde pontos',lead:'Analise suas partidas e entenda seus erros.',go:'Analisar',stop:'Parar',games:'partidas',fast:'Rápido',normal:'Normal',deep:'Profundo',all:'Todos os ritmos',trainingTitle:'Treine todas as fases do xadrez',trainingTopic:'Tema',trainingLevel:'Nível',puzzleLadder:'Problemas progressivamente mais difíceis',startPuzzleLadder:'Começar treino'},
+it:{title:'Scopri dove perdi punti',lead:'Analizza le tue partite e capisci gli errori.',go:'Analizza',stop:'Ferma',games:'partite',fast:'Veloce',normal:'Normale',deep:'Approfondita',all:'Tutti i ritmi',trainingTitle:'Allena tutte le fasi degli scacchi',trainingTopic:'Argomento',trainingLevel:'Livello',puzzleLadder:'Puzzle a difficoltà crescente',startPuzzleLadder:'Inizia allenamento'},
+nl:{title:'Ontdek waar je rating weglekt',lead:'Analyseer je partijen en begrijp je fouten.',go:'Analyseren',stop:'Stoppen',games:'partijen',fast:'Snel',normal:'Normaal',deep:'Grondig',all:'Alle speeltempo’s',trainingTitle:'Train alle fases van schaken',trainingTopic:'Trainingsthema',trainingLevel:'Niveau',puzzleLadder:'Puzzels met oplopende moeilijkheid',startPuzzleLadder:'Start training'},
+pl:{title:'Sprawdź, gdzie tracisz ranking',lead:'Analizuj partie i poznaj swoje błędy.',go:'Analizuj',stop:'Zatrzymaj',games:'partii',fast:'Szybko',normal:'Normalnie',deep:'Dokładnie',all:'Wszystkie tempa',trainingTitle:'Trenuj wszystkie fazy szachów',trainingTopic:'Temat treningu',trainingLevel:'Poziom',puzzleLadder:'Zadania o rosnącym poziomie trudności',startPuzzleLadder:'Rozpocznij trening'},
+tr:{title:'Puan kaybettiğin yerleri bul',lead:'Oyunlarını analiz et ve hatalarını öğren.',go:'Analiz et',stop:'Durdur',games:'oyun',fast:'Hızlı',normal:'Normal',deep:'Derin',all:'Tüm zaman kontrolleri',trainingTitle:'Satrançta tüm aşamaları çalış',trainingTopic:'Antrenman konusu',trainingLevel:'Seviye',puzzleLadder:'Giderek zorlaşan bulmacalar',startPuzzleLadder:'Antrenmanı başlat'},
+ru:{title:'Найди, где теряется рейтинг',lead:'Анализируй партии и изучай ошибки.',go:'Анализировать',stop:'Стоп',games:'партий',fast:'Быстро',normal:'Обычно',deep:'Глубоко',all:'Все контроли времени',trainingTitle:'Тренируй все стадии шахмат',trainingTopic:'Тема тренировки',trainingLevel:'Уровень',puzzleLadder:'Задачи возрастающей сложности',startPuzzleLadder:'Начать тренировку'},
+uk:{title:'Знайди, де втрачаєш рейтинг',lead:'Аналізуй партії та вивчай помилки.',go:'Аналізувати',stop:'Зупинити',games:'партій',fast:'Швидко',normal:'Звичайно',deep:'Глибоко',all:'Усі контролі часу',trainingTitle:'Тренуй усі етапи шахів',trainingTopic:'Тема тренування',trainingLevel:'Рівень',puzzleLadder:'Задачі зі зростанням складності',startPuzzleLadder:'Почати тренування'},
+ja:{title:'レーティングを失う原因を見つけよう',lead:'対局を分析してミスを理解しましょう。',go:'分析',stop:'停止',games:'局',fast:'高速',normal:'標準',deep:'詳細',all:'すべての持ち時間',trainingTitle:'チェスの全局面をトレーニング',trainingTopic:'練習テーマ',trainingLevel:'レベル',puzzleLadder:'段階的に難しくなるパズル',startPuzzleLadder:'練習を開始'},
+zh:{title:'找出棋力下降的原因',lead:'分析对局并理解自己的失误。',go:'分析',stop:'停止',games:'局',fast:'快速',normal:'普通',deep:'深入',all:'所有时限',trainingTitle:'训练国际象棋的各个阶段',trainingTopic:'训练主题',trainingLevel:'等级',puzzleLadder:'难度逐步提升的谜题',startPuzzleLadder:'开始训练'}
+};
+for(const [code,dict] of Object.entries(EXTRA_LANGS)) L[code]={...L.en,...dict};
 const $=id=>document.getElementById(id);
 const fill=(s,a)=>s.replace(/\{(\d)\}/g,(_,i)=>a[i]);
 let lang='en',engines,planned=false,data,stopped=false,status=null,puzzles=[],idx=0,board,sel,msg=null,timer;
 try{lang=localStorage.getItem('cl-lang')==='de'?'de':'en'}catch(e){}
-const t=k=>L[lang][k];
+const t=k=>(L[lang]&&L[lang][k])||L.en[k]||k;
 
 function say(key,...a){status={key,a};$('status').textContent=fill(t(key),a)}
 function pmsg(key,...a){msg=key?{key,a}:null;$('pmsg').textContent=key?fill(t(key),a):''}
 function translate(){
-  document.documentElement.lang=lang;
+  document.documentElement.lang=lang;$('lang').value=lang;
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
   $('user').placeholder=t('ph');$('user').setAttribute('aria-label',t('ph'));
   [...$('num').options].forEach(o=>{o.value=parseInt(o.value);o.textContent=o.value+' '+t('games')});
-  $('lang').textContent=lang==='en'?'🌐 Deutsch':'🌐 English';
+  const n=+$('num').value,sp=+$('speed').value,tc=$('tc').value;$('controlHelp').textContent=t('controlHelp')+' '+(n===50?'50':'')+(sp===300?' Deep':'')+(tc?' '+tc:'');
   if(planned)plan();
   if(status)say(status.key,...status.a);
   if(data)report();
@@ -198,7 +249,7 @@ async function analyse(){
     const games=await loadGames(name,+$('num').value,$('tc').value);
     if(!games.length)throw new Error('none');
     await startEngine();
-    const d={n:0,moves:[0,0,0],errs:[0,0,0],mist:0,loss:0,res:[0,0,0],col:{w:[0,0,0],b:[0,0,0]},lossBy:{},ratings:{},open:{}};
+    const d={n:0,moves:[0,0,0],errs:[0,0,0],mist:0,loss:0,res:[0,0,0],col:{w:[0,0,0],b:[0,0,0]},lossBy:{},ratings:{},open:{},mistakes:[]};
     const found=[];
     for(const [i,g] of games.entries()){
       if(stopped)break;
@@ -233,7 +284,7 @@ async function analyse(){
         const pieces=(fen.split(' ')[0].match(/[nbrq]/gi)||[]).length;
         const ph=pieces<=6?2:ply<20?0:1;
         d.moves[ph]++;d.loss+=loss;
-        if(loss>=200){d.errs[ph]++;found.push({fen,best:before.best,loss,san:m.san,url:g.url,no:Math.floor(ply/2)+1})}
+        if(loss>=200){d.errs[ph]++;found.push({fen,best:before.best,loss,san:m.san,url:g.url,no:Math.floor(ply/2)+1,phase:ph});d.mistakes.push({fen,best:before.best,loss,san:m.san,url:g.url,no:Math.floor(ply/2)+1,phase:ph})}
         else if(loss>=100)d.mist++;
       }
       if(stopped)break;
@@ -251,7 +302,7 @@ async function analyse(){
       const main=Object.values(d.ratings).sort((a,b)=>b.length-a.length)[0];
       $('cNow').value=main[main.length-1].r;
       if(planned)plan();
-      puzzles=found.sort((a,b)=>b.loss-a.loss);idx=0;
+      puzzles=found.sort((a,b)=>a.loss-b.loss);idx=0;
       if(puzzles.length)showPuzzle();
     }
     say('done');
@@ -280,7 +331,8 @@ function report(){
   <section><h2>${t('results')}</h2><p>${fill(t('record'),d.res)}</p>${bar(d.res)}<small>${t('white')}</small>${bar(d.col.w)}<small>${t('black')}</small>${bar(d.col.b)}
   <small>${t('lost')}: ${Object.entries(d.lossBy).map(([k,v])=>t('why')[k]+' '+v).join(', ')||'–'}</small></section>
   <section><h2>${t('rating')} (${tc}): ${now}</h2><p>${t('change')}: ${diff>0?'+':''}${diff}</p><svg viewBox="0 0 300 80" width="100%" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="#ffc43d" stroke-width="3" stroke-linejoin="round"/></svg></section>
-  ${opens.length?`<section><h2>${t('open')}</h2>${opens.map(([n,[c,s]])=>`<div class="row"><span>${n.replace(/[<>&]/g,'')}</span><small>${c} ${t('games')}, ${Math.round(s/c*100)}% ${t('score')}</small></div>`).join('')}</section>`:''}`;
+  ${opens.length?`<section><h2>${t('open')}</h2>${opens.map(([n,[c,s]])=>`<div class="row"><span>${n.replace(/[<>&]/g,'')}</span><small>${c} ${t('games')}, ${Math.round(s/c*100)}% ${t('score')}</small></div>`).join('')}</section>`:''}
+  ${d.mistakes.length?`<section><h2>${t('errorDetails')}</h2><p class="mute">${t('errorIntro')}</p>${d.mistakes.sort((a,b)=>b.loss-a.loss).slice(0,12).map(m=>`<div class="row" style="display:block"><b>${t('phase')[m.phase]} · ${t('played')}: ${m.san}</b><br><small>${t('best')}: ${m.best} · ${t('evalDrop')}: ${Math.round(m.loss)} cp · <a href="${m.url}" target="_blank" rel="noopener">${t('game')}</a></small></div>`).join('')}</section>`:''}`;
 }
 
 const FIELDS=['cNow','cGoal','cWeeks','cMin','cDays'];
@@ -357,8 +409,72 @@ $('plan').onclick=plan;
 try{(JSON.parse(localStorage.getItem('cl-plan'))||[]).forEach((v,i)=>$(FIELDS[i]).value=v)}catch(e){}
 $('stop').onclick=()=>{stopped=true};
 $('user').onkeydown=e=>{if(e.key==='Enter'&&!$('go').disabled)analyse()};
-$('lang').onclick=()=>{lang=lang==='en'?'de':'en';try{localStorage.setItem('cl-lang',lang)}catch(e){}translate()};
-translate();
+$('lang').onchange=()=>{lang=$('lang').value;try{localStorage.setItem('cl-lang',lang)}catch(e){}translate()};
+['num','speed','tc'].forEach(id=>$(id).onchange=translate);
+
+const lessons={
+ gambits:{
+  title:'Gambits: development in exchange for material',
+  beginner:'A gambit offers a pawn or another small amount of material to gain time, open lines and active pieces. Do not sacrifice automatically: development and king safety are the compensation.',
+  club:'Compare the accepted and declined lines. Ask whether the opponent can safely keep the extra pawn, and identify the move that completes development with tempo.',
+  advanced:'Evaluate the resulting structure, initiative and long-term compensation. Calculate forcing replies before committing to a sacrifice.',
+  task:'After offering a pawn, name your three sources of compensation: lead in development, open files/diagonals, and initiative.',
+  idea:'King’s Gambit: 1.e4 e5 2.f4. Queen’s Gambit: 1.d4 d5 2.c4. The Queen’s Gambit is not technically a forced material sacrifice.'
+ },
+ openings:{
+  title:'Opening: build a sound position',
+  beginner:'Control the centre, develop knights and bishops, castle, and avoid moving the same piece repeatedly without a reason.',
+  club:'Learn plans and pawn structures, not only memorized moves. Know the typical break and the weakest square in your chosen opening.',
+  advanced:'Study critical branches, move-order subtleties and transpositions. Test your repertoire against common deviations.',
+  task:'For your next opening, write down the ideal square for each minor piece and the pawn break you want to prepare.',
+  idea:'A useful checklist: centre, development, king safety, coordination, then concrete tactics.'
+ },
+ middlegame:{
+  title:'Middlegame: make a plan',
+  beginner:'Improve your least active piece. Before attacking, make sure your pieces are coordinated and your king is safe.',
+  club:'Look for pawn breaks, weak squares, open files, outposts and favorable exchanges. A plan should improve something concrete.',
+  advanced:'Compare candidate moves, calculate forcing lines, and assess whether the position calls for prophylaxis, transformation or a direct attack.',
+  task:'Find your worst-placed piece, your opponent’s main threat and one pawn break. Choose a move that addresses at least one of them.',
+  idea:'Use the sequence: threats, candidate moves, calculation, final blunder-check.'
+ },
+ endgame:{
+  title:'Endgame: activate the king',
+  beginner:'The king becomes a strong piece. Bring it toward the centre, create a passed pawn and avoid passive defense.',
+  club:'Learn opposition, triangulation, rook activity, the rule of the square and basic theoretical positions.',
+  advanced:'Calculate precise rook endgames, fortress ideas, corresponding squares and practical drawing resources.',
+  task:'In a king-and-pawn ending, calculate the king route before pushing a pawn. Ask who reaches the key square first.',
+  idea:'In rook endings, activity often matters more than an extra pawn. Keep the rook active and cut off the enemy king.'
+ }
+};
+function renderTraining(){
+ const topic=$('trainingTopic').value,level=$('trainingLevel').value,lesson=lessons[topic];
+ const title=topic==='gambits'?t('gambitLesson'):topic==='openings'?t('openingLesson'):topic==='middlegame'?t('middleLesson'):t('endgameLesson');
+ $('trainingContent').innerHTML='<h3>'+title+'</h3><p>'+lesson[level]+'</p><div class="row"><b>'+t('variation')+'</b><span>'+lesson.idea+'</span></div><p><b>'+t('trainingTip')+':</b> '+lesson.task+'</p>';
+}
+$('trainingTopic').onchange=renderTraining;$('trainingLevel').onchange=renderTraining;
+let ladderIndex=0,ladderSolved=0,ladderActive=false;
+function updateLadder(){
+ $('puzzleProgress').textContent=ladderSolved+'/'+puzzles.length;
+ $('puzzleLevel').textContent=ladderIndex+1;
+ $('puzzleLadderStatus').textContent=ladderActive?(ladderIndex>=puzzles.length?'All available puzzles completed.':'Solve the current position in the board above.'):'Analyze games first to create puzzles from your own mistakes.';
+}
+$('startPuzzleLadder').onclick=()=>{
+ if(!puzzles.length){$('puzzleLadderStatus').textContent=t('enter');return}
+ ladderIndex=0;ladderSolved=0;ladderActive=true;idx=0;showPuzzle();$('puz').scrollIntoView({behavior:'smooth',block:'center'});updateLadder();
+};
+const originalClick=click;
+click=function(s){
+ const before=msg&&msg.key==='right';
+ originalClick(s);
+ if(!before&&msg&&msg.key==='right'&&ladderActive){
+  ladderSolved++;ladderIndex++;
+  if(ladderIndex<puzzles.length){idx=ladderIndex;setTimeout(showPuzzle,450)}
+  else{$('puzzleLadderStatus').textContent='Training complete. You solved every available puzzle.'}
+  updateLadder();
+ }
+};
+
+renderTraining();updateLadder();translate();
 </script>
 </body>
 </html>
