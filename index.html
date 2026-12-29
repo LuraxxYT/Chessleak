@@ -447,19 +447,57 @@ $('lang').onchange=()=>{lang=$('lang').value;try{localStorage.setItem('cl-lang',
 
 const trainingCatalog={
  gambits:[
-  {title:"King's Gambit",level:1,desc:"An active, tactical gambit for learning development and initiative.",idea:"White offers the f-pawn to open lines and gain rapid development.",lines:[
+  {title:"Queen's Gambit (Damengambit)",level:1,desc:"A classical fight for the centre. The offered c-pawn is often recoverable, so this is not necessarily a true material sacrifice.",idea:"After 1.d4 d5 2.c4, White pressures d5 and aims for central control and smooth development.",lines:[
+   ["d4","d5","c4","e6","Nc3","Nf6","Bg5","Be7","e3","O-O","Nf3"],
+   ["d4","d5","c4","dxc4","e3","Nf6","Bxc4","e6","Nf3","c5"],
+   ["d4","Nf6","c4","e6","Nc3","d5","Nf3","Be7","Bg5"]
+  ]},
+  {title:"King's Gambit (Königsgambit)",level:2,desc:"A sharp open-game gambit. White offers the f-pawn for rapid development and attacking chances.",idea:"After 1.e4 e5 2.f4, White seeks open lines and quick piece activity. Black can accept or decline.",lines:[
    ["e4","e5","f4","exf4","Nf3","g5","h4","g4","Ne5"],
    ["e4","e5","f4","Bc5","Nf3","d6","b4"],
    ["e4","e5","f4","d5","exd5","e4","d3"]
   ]},
-  {title:"Evans Gambit",level:2,desc:"Sacrifice a pawn to gain tempi against Black's bishop and build a strong centre.",idea:"The typical plan is c3 and d4, opening the centre while Black is behind in development.",lines:[
+  {title:"Evans Gambit",level:2,desc:"White gives a pawn to gain tempi against Black's bishop and build a strong centre.",idea:"The typical plan is c3 and d4, opening the centre while Black is behind in development.",lines:[
    ["e4","e5","Nf3","Nc6","Bc4","Bc5","b4","Bxb4","c3","Ba5","d4"],
-   ["e4","e5","Nf3","Nc6","Bc4","Bc5","b4","Bb6","a4"]
+   ["e4","e5","Nf3","Nc6","Bc4","Bc5","b4","Bb6","a4"],
+   ["e4","e5","Nf3","Nc6","Bc4","Nf6","b4"]
   ]},
-  {title:"Danish Gambit",level:3,desc:"A sharper central gambit that prioritizes rapid piece activity.",idea:"White gives material for open diagonals and quick development.",lines:[
+  {title:"Vienna Gambit (Wiener Gambit)",level:2,desc:"A lively option in the Vienna Game where White offers the f-pawn for active development.",idea:"After 1.e4 e5 2.Nc3 Nf6 3.f4, White challenges the centre and prepares quick development.",lines:[
+   ["e4","e5","Nc3","Nf6","f4","d5","fxe5","Nxe4","Nf3"],
+   ["e4","e5","Nc3","Nf6","f4","exf4","e5","Qe7","Qe2"],
+   ["e4","e5","Nc3","Nc6","f4","exf4","Nf3"]
+  ]},
+  {title:"Smith-Morra Gambit",level:2,desc:"Against the Sicilian, White offers a central pawn for open files and fast piece development.",idea:"After 1.e4 c5 2.d4 cxd4 3.c3, White aims for rapid development and pressure on the open c- and d-files.",lines:[
+   ["e4","c5","d4","cxd4","c3","dxc3","Nxc3","Nc6","Nf3","d6","Bc4"],
+   ["e4","c5","d4","cxd4","c3","Nf6","e5","Nd5","cxd4"],
+   ["e4","c5","d4","cxd4","c3","dxc3","Bc4"]
+  ]},
+  {title:"Danish Gambit (Nordisches Gambit)",level:3,desc:"A very direct gambit in which White may offer one or two pawns for open diagonals and rapid development.",idea:"White develops the bishops actively and tries to use the lead in development before Black consolidates.",lines:[
    ["e4","e5","d4","exd4","c3","dxc3","Bc4","cxb2","Bxb2"],
+   ["e4","e5","d4","exd4","c3","dxc3","Nxc3","Bb4","Bc4"],
    ["e4","e5","d4","exd4","c3","d5","exd5","Qxd5"]
+  ]},
+  {title:"Scotch Gambit (Schottisches Gambit)",level:2,desc:"White uses an early central pawn exchange to open lines and develop actively.",idea:"After 1.e4 e5 2.Nf3 Nc6 3.d4 exd4 4.Bc4, White targets f7 and seeks quick castling.",lines:[
+   ["e4","e5","Nf3","Nc6","d4","exd4","Bc4","Bc5","c3","Nf6","e5"],
+   ["e4","e5","Nf3","Nc6","d4","exd4","Bc4","Nf6","O-O","Nxe4","Re1"],
+   ["e4","e5","Nf3","Nc6","d4","exd4","Bc4","Be7","c3"]
+  ]},
+  {title:"Budapest Gambit",level:3,desc:"Black offers a central pawn to gain active piece play against White's centre.",idea:"After 1.d4 Nf6 2.c4 e5, Black challenges d4 immediately and develops with tempo after dxe5.",lines:[
+   ["d4","Nf6","c4","e5","dxe5","Ng4","Nf3","Nc6","Bf4","Bb4+"],
+   ["d4","Nf6","c4","e5","dxe5","Ng4","e4","Nxe5","f4","Nec6"],
+   ["d4","Nf6","c4","e5","dxe5","Ne4","Nf3","Bb4+"]
+  ]},
+  {title:"Albin Countergambit (Albins Gegengambit)",level:3,desc:"Black counters the Queen's Gambit with an immediate central pawn offer and active piece play.",idea:"After 1.d4 d5 2.c4 e5, Black aims to establish a dangerous advanced d-pawn and create counterplay.",lines:[
+   ["d4","d5","c4","e5","dxe5","d4","e3","Bb4+","Bd2","dxe3","fxe3"],
+   ["d4","d5","c4","e5","dxe5","d4","Nf3","Nc6","a3"],
+   ["d4","d5","c4","e5","dxe5","d4","Nf3","Nc6","g3"]
+  ]},
+  {title:"Benko Gambit",level:3,desc:"Black offers a queenside pawn for long-term pressure on the a- and b-files and active piece play.",idea:"After 1.d4 Nf6 2.c4 c5 3.d5 b5, Black seeks lasting queenside activity rather than a quick attack.",lines:[
+   ["d4","Nf6","c4","c5","d5","b5","cxb5","a6","bxa6","Bxa6"],
+   ["d4","Nf6","c4","c5","d5","b5","cxb5","a6","b6","Qxb6"],
+   ["d4","Nf6","c4","c5","d5","b5","cxb5","a6","bxa6","g6"]
   ]}
+
  ],
  openings:[
   {title:"Italian Game",level:1,desc:"A classical opening that develops quickly and targets the centre.",idea:"Develop with Nf3 and Bc4, castle, then prepare d4 when the position allows.",lines:[
