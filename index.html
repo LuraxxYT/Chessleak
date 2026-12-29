@@ -179,7 +179,7 @@ for(const [code,dict] of Object.entries(EXTRA_LANGS)) L[code]={...L.en,...dict};
 const $=id=>document.getElementById(id);
 const fill=(s,a)=>s.replace(/\{(\d)\}/g,(_,i)=>a[i]);
 let lang='en',engines,planned=false,data,stopped=false,status=null,puzzles=[],idx=0,board,sel,msg=null,timer;
-try{lang=localStorage.getItem('cl-lang')==='de'?'de':'en'}catch(e){}
+try{const saved=localStorage.getItem('cl-lang');lang=L[saved]?saved:'en'}catch(e){}
 const t=k=>(L[lang]&&L[lang][k])||L.en[k]||k;
 
 function say(key,...a){status={key,a};$('status').textContent=fill(t(key),a)}
@@ -189,7 +189,7 @@ function translate(){
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
   $('user').placeholder=t('ph');$('user').setAttribute('aria-label',t('ph'));
   [...$('num').options].forEach(o=>{o.value=parseInt(o.value);o.textContent=o.value+' '+t('games')});
-  const n=+$('num').value,sp=+$('speed').value,tc=$('tc').value;$('controlHelp').textContent=t('controlHelp')+' '+(n===50?'50':'')+(sp===300?' Deep':'')+(tc?' '+tc:'');
+  const n=+$('num').value,sp=+$('speed').value,tc=$('tc').value;$('controlHelp').textContent=t('controlHelp')+' '+(n===50?'50':'')+(sp===300?' Deep':'')+(tc?' '+tc:'');$('num').title=lang==='de'?'Anzahl der zuletzt ausgewerteten Partien. 50 ist gründlicher, dauert aber länger.':'Number of recent games to analyze. 50 is broader but takes longer.';$('speed').title=lang==='de'?'Stockfish-Rechenzeit pro Stellung: Schnell, Normal oder Deep.':'Stockfish thinking time per position: Fast, Normal or Deep.';$('tc').title=lang==='de'?'Filter für Bullet-, Blitz- oder Rapid-Partien. All lässt alle drei zu.':'Filter bullet, blitz or rapid games. All includes all three.';
   if(planned)plan();
   if(status)say(status.key,...status.a);
   if(data)report();
@@ -302,7 +302,7 @@ async function analyse(){
       const main=Object.values(d.ratings).sort((a,b)=>b.length-a.length)[0];
       $('cNow').value=main[main.length-1].r;
       if(planned)plan();
-      puzzles=found.sort((a,b)=>a.loss-b.loss);idx=0;
+      puzzles=found.sort((a,b)=>a.loss-b.loss);idx=0;updateLadder();
       if(puzzles.length)showPuzzle();
     }
     say('done');
